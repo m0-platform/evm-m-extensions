@@ -5,6 +5,12 @@
 # dapp deps
 update:; forge update
 
+# Ignore BROADCAST from .env to prevent accidental broadcasts.
+ifeq ($(origin BROADCAST),file)
+$(warning BROADCAST in .env is ignored. Pass BROADCAST=true on the command line.)
+BROADCAST := false
+endif
+
 # Default to simulation. Broadcast only when BROADCAST is exactly "true".
 BROADCAST ?= false
 
