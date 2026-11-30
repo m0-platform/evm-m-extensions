@@ -5,16 +5,26 @@
 # dapp deps
 update:; forge update
 
-# Default to actual deployment (not simulation)
-DRY_RUN ?= false
+# Ignore BROADCAST from .env to prevent accidental broadcasts.
+ifeq ($(origin BROADCAST),file)
+$(warning BROADCAST in .env is ignored. Pass BROADCAST=true on the command line.)
+BROADCAST := false
+endif
+
+# Default to simulation. Broadcast only when BROADCAST is exactly "true".
+BROADCAST ?= false
+
+ifneq ($(origin DRY_RUN),undefined)
+$(warning DRY_RUN is ignored. Use BROADCAST=true to broadcast.)
+endif
 
 # Conditionally set broadcast and verify flags
-ifeq ($(DRY_RUN),true)
-	BROADCAST_FLAGS =
-	BROADCAST_ONLY_FLAGS =
-else
+ifeq ($(BROADCAST),true)
 	BROADCAST_FLAGS = --broadcast --verify
 	BROADCAST_ONLY_FLAGS = --broadcast
+else
+	BROADCAST_FLAGS =
+	BROADCAST_ONLY_FLAGS =
 endif
 
 # Deployment helpers
